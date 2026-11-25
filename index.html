@@ -243,6 +243,8 @@ async function saveLog(){try{await idbPut("meta","log",S.log.slice(0,300));}catc
 async function savePhoto(blob){const key="p_"+rid();await idbPut("photos",key,blob);PHOTO_URL[key]=URL.createObjectURL(blob);return key;}
 
 const FORM_URL="https://forms.gle/D2ozkeaQUoW6H5YM6";
+const SUG_KEYS=["season","tastes","accPos","inc","layer","noRough","mode","packDays","pkCnt","pkAuto","packMust","trip","condOpen","vmode"];
+let _sugT=null;function saveSug(){clearTimeout(_sugT);_sugT=setTimeout(()=>{const o={};for(const k of SUG_KEYS)if(S.sug[k]!==undefined)o[k]=S.sug[k];idbPut("meta","sug",JSON.parse(JSON.stringify(o))).catch(()=>{});},300);}
 async function saveFb(){try{await idbPut("meta","fb",S.fb);}catch(e){}}
 function askFeedback(){S.fb.asked=true;saveFb();
   const o=openSheet(`<h2 style="margin:4px 0 6px">使ってみてどう？</h2><p class="muted" style="margin:0 0 14px">よかったところ、使いにくかったところを教えてください。1分ほどで答えられます。名前や服のデータは送られません。</p>
@@ -256,8 +258,10 @@ function fbTick(){if(!S.fb)return;S.fb.gen=(S.fb.gen||0)+1;if(!S.fb.first)S.fb.f
 async function init(){
   render();
   try{DB=await idbOpen();}catch(e){banner("このブラウザでは保存が使えません。プライベートブラウズを解除して開き直してください。");return;}
-  const [items,photos,rules,log,pref,favs,wants,borrowed,fb]=await Promise.all([idbAll("items"),idbAll("photos"),idbGet("meta","rules"),idbGet("meta","log"),idbGet("meta","pref"),idbGet("meta","favs"),idbGet("meta","wants"),idbGet("meta","borrowed"),idbGet("meta","fb")]);
+  const [items,photos,rules,log,pref,favs,wants,borrowed,fb,sugSaved]=await Promise.all([idbAll("items"),idbAll("photos"),idbGet("meta","rules"),idbGet("meta","log"),idbGet("meta","pref"),idbGet("meta","favs"),idbGet("meta","wants"),idbGet("meta","borrowed"),idbGet("meta","fb"),idbGet("meta","sug")]);
   S.fb=(fb&&typeof fb==="object")?fb:{gen:0,first:"",asked:false};
+  if(sugSaved&&typeof sugSaved==="object")for(const k of SUG_KEYS)if(sugSaved[k]!==undefined)S.sug[k]=sugSaved[k];
+  if(S.sug.mode!=="random")S.sug.mode="rule";
   S.wants=Array.isArray(wants)?wants:[];S.borrowed=Array.isArray(borrowed)?borrowed:[];
   S.pref=(pref&&typeof pref==="object"&&!Array.isArray(pref))?pref:{};S.favs=Array.isArray(favs)?favs:[];
   for(const k in photos)PHOTO_URL[k]=URL.createObjectURL(photos[k]);
@@ -460,7 +464,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-clearsample]"))
   if(e.target.closest("[data-addown]"))guardOwn(addMenu);});
 
 /* ===== 描画 ===== */
-const BUILD="v42";
+const BUILD="v43";
 const scrollTop0=()=>{const m=document.querySelector("main");if(m)m.scrollTop=0;};
 function render(){
   const all=Object.values(S.items).filter(i=>!isSold(i));
@@ -1286,6 +1290,7 @@ function packHTML(pk){if(pk.err)return `<div style="color:var(--warn);margin-top
     ${pk.plan.map((o,d)=>`<div class="logE"><span class="d">${d+1}日目${pk.warn&&pk.warn.includes(d)?"⚠":pk.soft&&pk.soft.includes(d)?"△":""}</span>${ORDER.filter(k=>o[k]).map(k=>th(o[k])).join("")}</div>`).join("")}</div>`;}
 function renderSuggest(all){
   const sg=S.sug;
+  saveSug();
   const hasT=all.some(i=>inCat(i,"トップス")),hasB=all.some(i=>inCat(i,"ボトムス"));
   if(!hasT||!hasB){$("#v-suggest").innerHTML=`${sampleBar()}<div class="guide"><b>コーデを出すには</b><p style="margin:8px 0">トップスとボトムスを1着ずつ以上登録すると、ここで組み合わせを提案できる。（今：トップス${hasT?"あり":"なし"}、ボトムス${hasB?"あり":"なし"}）</p>
     <div class="row"><button class="btn acc" data-loadsample style="flex:1">作った人の服で試す</button><button class="btn sec" data-addown style="flex:1">服を登録する</button></div></div>`;return;}
@@ -1353,6 +1358,7 @@ function renderSuggest(all){
         <button class="btn sec" data-favshow="${f.id}" style="padding:6px 10px;font-size:12px">表示</button><button class="btn sec" data-favdel="${f.id}" style="padding:6px 10px;font-size:12px">削除</button></div>`;}).join(""):`<div class="muted">提案で「☆ 保存」を押すとここに残る</div>`}</div>`;
   const v=$("#v-suggest");
   v.querySelectorAll("[data-seg=mode] span").forEach(e=>e.onclick=()=>{const m=e.dataset.m;if(m===modeSel)return;sg.trip=m==="旅行";render();});
+  if(!v._sugSave){v._sugSave=1;v.addEventListener("click",()=>setTimeout(saveSug,0));v.addEventListener("toggle",()=>setTimeout(saveSug,0),true);}
   v.querySelectorAll("[data-rmode] span").forEach(e=>e.onclick=()=>{const m=e.dataset.m;if(m===sg.mode)return;sg.mode=m;pushResult(generate());render();});
   const cd=$("#cond");if(cd)cd.ontoggle=()=>{sg.condOpen=cd.open;};
   bindChips(v,g=>{
