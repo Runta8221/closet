@@ -253,7 +253,7 @@ const subsOf=i=>i&&i.colorSubs&&i.colorSubs.length?i.colorSubs:(i&&i.colorSub?[i
 function sw(n){return n?`<span class="sw" style="background:${colorCss(n)}"></span>${esc(n)}`:"";}
 const PHOTO_URL={};
 function imgSrc(it){if(!it)return "";const cur=S.items[it.id]||it;const u=(cur.photoKey&&PHOTO_URL[cur.photoKey])||(it.photoKey&&PHOTO_URL[it.photoKey]);if(u)return u;
-  const m=cur.sample&&/^sample_(\d+)$/.exec(cur.id);return m?"samples/s"+String(m[1]).padStart(2,"0")+".jpg":"";}
+  if(cur.sample&&cur.sampleImg)return "samples/"+cur.sampleImg;return "";}
 function ph(it){const s=imgSrc(it);if(s)return `<img src="${esc(s)}" alt="" loading="lazy">`;if(it&&it.colorMain)return `<div style="width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;background:${colorCss(it.colorMain)}"><span style="background:rgba(255,255,255,.85);color:#555;font-size:11px;padding:2px 6px;border-radius:4px;margin-bottom:6px">写真なし</span></div>`;return "写真なし";}
 
 /* ===== 端末内への保存（IndexedDB） ===== */
@@ -311,8 +311,9 @@ function fbTick(){if(!S.fb)return;S.fb.gen=(S.fb.gen||0)+1;if(!S.fb.first)S.fb.f
 async function init(){
   render();
   try{DB=await idbOpen();}catch(e){banner("このブラウザでは保存が使えません。プライベートブラウズを解除して開き直してください。");return;}
-  const [items,photos,rules,log,pref,favs,wants,borrowed,fb,sugSaved]=await Promise.all([idbAll("items"),idbAll("photos"),idbGet("meta","rules"),idbGet("meta","log"),idbGet("meta","pref"),idbGet("meta","favs"),idbGet("meta","wants"),idbGet("meta","borrowed"),idbGet("meta","fb"),idbGet("meta","sug")]);
+  const [items,photos,rules,log,pref,favs,wants,borrowed,fb,sugSaved,bkSaved]=await Promise.all([idbAll("items"),idbAll("photos"),idbGet("meta","rules"),idbGet("meta","log"),idbGet("meta","pref"),idbGet("meta","favs"),idbGet("meta","wants"),idbGet("meta","borrowed"),idbGet("meta","fb"),idbGet("meta","sug"),idbGet("meta","bk")]);
   S.fb=(fb&&typeof fb==="object")?fb:{gen:0,first:"",asked:false};
+  S.bk=(bkSaved&&typeof bkSaved==="object")?bkSaved:{};setTimeout(()=>{try{checkBackupReminder();}catch(e){}},2500);
   if(sugSaved&&typeof sugSaved==="object")for(const k of SUG_KEYS)if(sugSaved[k]!==undefined)S.sug[k]=sugSaved[k];
   if(S.sug.mode!=="random")S.sug.mode="rule";
   S.wants=Array.isArray(wants)?wants:[];S.borrowed=Array.isArray(borrowed)?borrowed:[];
@@ -329,7 +330,7 @@ async function init(){
   if(!seen){try{seen=!!(await idbGet("meta","ob"));}catch(e){}}
   if(!seen&&!Object.keys(S.items).length&&!/^#rules=/.test(location.hash)){if(needInstall())await showFirstVisit();else showOnboarding();}
   checkSharedRules();window.addEventListener("hashchange",checkSharedRules);
-  if(Object.values(S.items).some(i=>i.sample))repairSamples();
+  if(Object.values(S.items).some(i=>i.sample&&!i.sampleImg)){(async()=>{await clearSamples(true);if(await loadSamples())toast("お試しの服を新しくした");})();}
 }
 function banner(t){const b=$("#banner");b.textContent=t;b.classList.remove("hide");}
 
@@ -457,7 +458,7 @@ function showFirstVisit(){return new Promise(res=>{const ov=document.createEleme
   ov.innerHTML=`<div class="pg"><div class="ic">👕</div><h2>着ていない服から、<br>コーデを組むアプリ</h2>
     <p style="text-align:center" class="muted">手持ちの服を入れると、しばらく着ていない服を優先して、自分の基準でコーデを出します。</p>
     <div class="step">⏰ 朝、迷ったらボタン1つでコーデが決まる</div><div class="step">🔁 着ていない服を優先して回してくれる</div><div class="step">🧳 旅行の日数を入れると、毎日のコーデと持ち物リストが出る</div>
-    <p style="text-align:center" class="muted">登録もアカウントもいりません。まずは作った人の手持ちの服27着で、どんなコーデが出るか見てみてください。</p></div>
+    <p style="text-align:center" class="muted">登録もアカウントもいりません。まずは作った人の手持ちの服49着で、どんなコーデが出るか見てみてください。</p></div>
     <div class="nav"><button class="btn acc" id="fvTry" style="flex:2">作った人のクローゼットで試す</button></div>
     <div class="nav" style="margin-top:8px"><button class="btn sec" id="fvOwn">自分の服で使う</button></div>`;
   ov.querySelector("#fvTry").onclick=async()=>{ov.remove();try{localStorage.setItem("closet-ob","1");}catch(e){}
@@ -508,16 +509,16 @@ async function repairSamples(quiet){const bad=Object.values(S.items).filter(i=>i
     const f=await fetchSampleImg(a.img);if(f.err){why=f.err;continue;}try{const key=await savePhoto(f.blob);await saveItem({...it,photoKey:key});ok++;}catch(e){why="保存できない（"+(e&&e.message||e)+"）";}}
   if(S.sug.result&&S.sug.result.outfit)for(const c in S.sug.result.outfit){const i=S.sug.result.outfit[c];if(S.items[i.id])S.sug.result.outfit[c]=S.items[i.id];}
   render();if(ok<bad.length)toast(`お試しの写真を${bad.length-ok}枚読み込めなかった：${why}`);else if(!quiet)toast(`お試しの写真を${ok}枚読み込んだ`);return ok;}
-async function clearSamples(){for(const it of Object.values(S.items).filter(i=>i.sample))await deleteItem(it.id);
+async function clearSamples(quiet){for(const it of Object.values(S.items).filter(i=>i.sample))await deleteItem(it.id);
   S.log=S.log.map(l=>({...l,ids:l.ids.filter(id=>!String(id).startsWith("sample_"))})).filter(l=>l.ids.length);await saveLog();
-  S.favs=S.favs.filter(f=>!Object.values(f.slots).some(id=>String(id).startsWith("sample_")));await saveFavs();S.sug.result=null;S.sug.pack=null;render();toast("お試しデータを消した");}
+  S.favs=S.favs.filter(f=>!Object.values(f.slots).some(id=>String(id).startsWith("sample_")));await saveFavs();S.sug.result=null;S.sug.pack=null;S.sug.locks=[];S.sug.packMust=[];render();if(!quiet)toast("お試しデータを消した");}
 function sampleBar(){const n=Object.values(S.items).filter(i=>i.sample).length;if(!n)return "";
   return `<div class="banner" style="background:#eef0f6;border-color:#cfd5e6;color:#2b3a67;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>作った人の服（${n}着）でお試し中</span><button class="btn sec" data-clearsample style="padding:5px 10px;font-size:12px;flex:none">消す</button></div>`;}
 document.addEventListener("click",e=>{if(e.target.closest("[data-clearsample]"))clearSamples();if(e.target.closest("[data-fixsample]")){repairSamples(false).then(n=>{if(n===0&&!Object.values(S.items).some(i=>i.sample&&!imgSrc(i)))toast("お試しの写真はすべて入っている");});}if(e.target.closest("[data-loadsample]")){loadSamples().then(ok=>{if(!ok)return;S.view="suggest";S.sug.result=generate();render();toast("作った人の服でコーデを出した。「引き直す」で別の組み合わせになる");});}
   if(e.target.closest("[data-addown]"))guardOwn(addMenu);});
 
 /* ===== 描画 ===== */
-const BUILD="v44";
+const BUILD="v46";
 const scrollTop0=()=>{const m=document.querySelector("main");if(m)m.scrollTop=0;};
 function render(){
   const all=Object.values(S.items).filter(i=>!isSold(i));
@@ -927,9 +928,23 @@ async function exportData(){
   const json=JSON.stringify({app:"closet",version:1,exported:new Date().toISOString(),items:S.items,rules:S.rules,log:S.log,pref:S.pref,favs:S.favs,wants:S.wants,borrowed:S.borrowed,photos:pd});
   const name=`closet-backup-${today()}.json`;
   const file=new File([json],name,{type:"application/json"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==="AbortError")return;}
-  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  const done=()=>{S.bk={...(S.bk||{}),last:today()};saveBk();if(S.view==="rules")render();};
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});done();return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();done();
 }
+async function saveBk(){try{await idbPut("meta","bk",S.bk);}catch(e){}}
+/* 最後のバックアップから2週間たったら、1回だけ声をかける */
+function checkBackupReminder(){const own=Object.values(S.items).filter(i=>!i.sample);if(own.length<5)return;
+  const bk=S.bk||{};const first=own.reduce((m,i)=>Math.min(m,i.created||Date.now()),Date.now());
+  const sinceLast=bk.last?daysBetween(bk.last,today()):Math.floor((Date.now()-first)/86400000);
+  const sinceAsk=bk.asked?daysBetween(bk.asked,today()):999;
+  if(sinceLast<14||sinceAsk<14||document.querySelector(".overlay"))return;
+  S.bk={...bk,asked:today()};saveBk();
+  const o=openSheet(`<h2 style="margin:4px 0 6px">バックアップしておく？</h2><p class="muted" style="margin:0 0 14px">${bk.last?`最後に書き出してから${sinceLast}日たった。`:"まだ一度も書き出していない。"}服のデータはこのスマホの中だけにあるので、機種変更や故障で消えないよう、ファイルに書き出しておくと安心。「ファイルに保存」でiCloud Driveに置いておける。</p>
+    <button class="btn acc" id="bkGo" style="width:100%;padding:13px">書き出す（${own.length}着）</button>
+    <button class="btn sec" id="bkLater" style="width:100%;margin-top:8px">あとで</button>
+    <p class="muted" style="margin:10px 0 0;font-size:12px">次に声をかけるのは2週間後。いつでも「設定」の「バックアップ」から書き出せる。</p>`);
+  o.querySelector("#bkGo").onclick=async()=>{await exportData();o.remove();};o.querySelector("#bkLater").onclick=()=>o.remove();}
 function importData(){const fi=$("#importIn");fi.value="";fi.onchange=async()=>{const f=fi.files[0];if(!f)return;
   let j;try{j=JSON.parse(await f.text());if(j.app!=="closet")throw 0;}catch(e){toast("バックアップのファイルではない");return;}
   const o=openSheet(`<h2>バックアップを読み込む</h2><p>今の端末のデータをすべて消して、バックアップ（${Object.keys(j.items||{}).length}着）に置き換える。元に戻せない。</p>
@@ -1564,7 +1579,7 @@ function renderRules(){
     <div class="card"><h3>好みの学習</h3><p class="muted" style="margin:0 0 8px">「いいね／いまいち」「これを着た」から、好きな組み合わせを覚えて提案に反映している。</p><button class="btn sec" id="resetPref">学習をリセット</button></div>
     <div class="card"><h3>シルエットの名前の付け方</h3><div class="muted">Aライン：トップス短め × ワイド・ゆったりのボトムス<br>Yライン：ゆったりのトップス × タイト・レギュラーのボトムス<br>Iライン：上下ともタイト・レギュラー</div></div>
     <div class="row" style="justify-content:flex-end"><button class="btn sec" id="resetR">初期設定に戻す</button></div>
-    <div class="card" style="margin-top:12px"><h3>バックアップ</h3><p class="muted" style="margin:0 0 10px">データはこの端末の中だけにある。機種変更の前や、ときどき書き出してファイルアプリやiCloudに保存しておく。</p>
+    <div class="card" style="margin-top:12px"><h3>バックアップ</h3><p class="muted" style="margin:0 0 10px">データはこの端末の中だけにある。機種変更の前や、ときどき書き出してファイルアプリやiCloudに保存しておく。2週間書き出していないと、アプリが声をかける。</p><p style="margin:0 0 10px;font-size:13px">最後に書き出した日：${S.bk&&S.bk.last?`${S.bk.last}（${daysBetween(S.bk.last,today())}日前）`:"まだ書き出していない"}</p>
       <div class="row"><button class="btn sec" id="expB" style="flex:1">書き出す</button><button class="btn sec" id="impB" style="flex:1">読み込む</button></div></div>`;
   const v=$("#v-rules");
   v.querySelectorAll("[data-theme]").forEach(e=>e.onclick=()=>{R.bgMode=e.dataset.theme;saveRules();});
