@@ -206,6 +206,9 @@ footer{padding:40px 0 0;font-size:12px;color:var(--faint);text-align:center;lett
     <tr><th>任意の情報</th><td>名前、ブランド、価格、購入日、メモ、実寸（cm）</td></tr>
   </table>
 
+  <h3>写真の背景を消す</h3>
+  <p>服の編集画面の<span class="ui">背景を消す</span>で、写真の背景を消して無地にできます。設定の「写真の背景」をオンにすると、写真を撮るたびに自動で消します。処理はスマホの中だけで行い、写真は外に送りません。最初の1回だけ、切り抜き用のデータ（約40MB）をダウンロードするので、Wi-Fiのある場所で試してください。色が背景と近い服は、うまく消えないことがあります。</p>
+
   <h3>服の詳細でできること</h3>
   <p>一覧で服を押すと詳細が開きます。<span class="ui">今日これを着た</span>で着用を記録、<span class="ui">洗濯中にする</span>で一時的に提案から外す、<span class="ui">編集</span>で情報を直せます。</p>
 </section>
@@ -370,7 +373,7 @@ footer{padding:40px 0 0;font-size:12px;color:var(--faint);text-align:center;lett
   </dl>
 </section>
 
-<footer>クローゼット 使い方ガイド　<span id="ver2"></span></footer>
+<footer>クローゼット 使い方ガイド　<span id="ver2"></span><br><span style="font-size:11px">背景の切り抜きには @imgly/background-removal（AGPL-3.0）を使っています。</span></footer>
 </main>
 <script>
 // アプリの版と更新日を、公開中のファイルから自動で読む
