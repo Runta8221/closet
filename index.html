@@ -145,6 +145,48 @@ textarea{min-height:60px}
 .col .c img{width:100%;height:100%;object-fit:cover;display:block}
 .col .c .lb{position:absolute;left:5px;bottom:4px;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.88);font-size:9px;padding:1px 5px;border-radius:4px;color:#444}
 .hide{display:none!important}
+/* ===== ガラスの質感 ===== */
+@property --g1{syntax:'<color>';inherits:true;initial-value:#ffb39a}
+@property --g2{syntax:'<color>';inherits:true;initial-value:#9cc0ff}
+@property --g3{syntax:'<color>';inherits:true;initial-value:#a8e0c4}
+@property --g4{syntax:'<color>';inherits:true;initial-value:#d9b8ff}
+:root{--g1:#ffb39a;--g2:#9cc0ff;--g3:#a8e0c4;--g4:#d9b8ff;--glass:rgba(255,255,255,.44);--glass-hi:rgba(255,255,255,.72);--glass-line:rgba(255,255,255,.7);--glass-blur:blur(22px) saturate(170%);--glass-shadow:0 8px 30px rgba(30,40,60,.08),inset 0 1px 0 rgba(255,255,255,.8)}
+html{background:#e9ecf1;transition:--g1 1.2s ease,--g2 1.2s ease,--g3 1.2s ease,--g4 1.2s ease}
+body,main{background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(38% 30% at 12% 18%,color-mix(in srgb,var(--g1) 80%,transparent),transparent 72%),
+ radial-gradient(42% 34% at 92% 28%,color-mix(in srgb,var(--g2) 80%,transparent),transparent 72%),
+ radial-gradient(46% 38% at 30% 72%,color-mix(in srgb,var(--g3) 75%,transparent),transparent 72%),
+ radial-gradient(40% 32% at 85% 86%,color-mix(in srgb,var(--g4) 65%,transparent),transparent 72%),#e9ecf1}
+header,main,nav{position:relative;z-index:1}
+header{background:rgba(255,255,255,.3)!important;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--glass-line)!important}
+.card,details.cond,.sumline,.stp,.banner{background:var(--glass)!important;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)!important;border-radius:22px!important}
+.col{background:rgba(255,255,255,.35)!important;border:1px solid rgba(255,255,255,.6)}
+.seg{background:rgba(255,255,255,.3)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--glass-line);border-radius:14px!important}
+.seg span.on{background:var(--glass-hi)!important;box-shadow:0 2px 8px rgba(0,0,0,.08)!important}
+.chip{background:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.chip.on{background:rgba(20,24,30,.8)!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
+.btn{transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+.btn:active,.chip:active,nav button:active{transform:scale(.96)}
+.btn.sec{background:rgba(255,255,255,.52)!important;border:1px solid rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(0,0,0,.05)}
+.btn:not(.sec){background:rgba(20,40,32,.84)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px rgba(20,40,32,.22)}
+nav{background:rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--glass-line)!important;margin:0 10px calc(6px + env(safe-area-inset-bottom));padding-bottom:6px!important;border-radius:26px;box-shadow:0 10px 30px rgba(30,40,60,.12)}
+nav button.plus .pc{background:rgba(20,24,30,.86)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(0,0,0,.25)!important}
+input[type=text],input[type=number],input[type=date],input[type=url],select,textarea{background:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.8)!important}
+.overlay{background:rgba(20,24,30,.28)!important;animation:ovIn .25s ease}
+.sheet{background:rgba(246,247,250,.78)!important;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--glass-line);border-bottom:0;animation:shIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes ovIn{from{background:rgba(20,24,30,0)}}
+@keyframes shIn{from{transform:translateY(40px);opacity:.4}}
+.toast{background:rgba(20,24,30,.82)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+section:not(.hide){animation:vIn .22s ease}
+@keyframes vIn{from{opacity:.0;transform:translateY(4px)}}
+.col .c{animation:cIn .35s ease both}
+@keyframes cIn{from{opacity:0;transform:scale(.96)}}
+html.flat body::before{background:#eef0f3}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.thm{border:0;background:none;padding:0;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.thm span{width:100%;aspect-ratio:1;border-radius:16px;border:1px solid rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.thm.on{color:var(--ink);font-weight:600}.thm.on span{outline:2.5px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -190,7 +232,7 @@ const TOP_LEN=["短め","普通","長め"];
 const BOT_LEN=["ショート","アンクル","フル"];
 const TASTES=["きれいめ","カジュアル","ストリート","モード","アウトドア","アメカジ","古着","ミリタリー・ワーク","トラッド","スポーツ","韓国系","どれでも"];
 const tastesOf=i=>i&&i.tastes&&i.tastes.length?i.tastes:(i&&i.taste?[i.taste]:[]);
-const DEFAULT_RULES={basic:["黒","白","グレー","ネイビー","ベージュ","デニム"],maxAccent:1,noBothLoose:true,outerLonger:true,tasteMatch:true,preferLowWear:true,beltMatchShoes:false,shortsShowSocks:true,innerHemShow:false,sleeveLayer:true,avoidDays:3,sleepDays:90};
+const DEFAULT_RULES={bgMode:"outfit",basic:["黒","白","グレー","ネイビー","ベージュ","デニム"],maxAccent:1,noBothLoose:true,outerLonger:true,tasteMatch:true,preferLowWear:true,beltMatchShoes:false,shortsShowSocks:true,innerHemShow:false,sleeveLayer:true,avoidDays:3,sleepDays:90};
 const LOOSE=s=>s==="ゆったり"||s==="ワイド";
 const SLIM=s=>s==="タイト"||s==="レギュラー";
 
@@ -245,6 +287,17 @@ async function savePhoto(blob){const key="p_"+rid();await idbPut("photos",key,bl
 const FORM_URL="https://forms.gle/D2ozkeaQUoW6H5YM6";
 const SUG_KEYS=["season","tastes","accPos","inc","layer","noRough","mode","packDays","pkCnt","pkAuto","packMust","trip","condOpen","vmode"];
 let _sugT=null;function saveSug(){clearTimeout(_sugT);_sugT=setTimeout(()=>{const o={};for(const k of SUG_KEYS)if(S.sug[k]!==undefined)o[k]=S.sug[k];idbPut("meta","sug",JSON.parse(JSON.stringify(o))).catch(()=>{});},300);}
+/* 背景の色：その日のコーデの服の色をぼかして使う */
+const BG_THEMES={fixed:["#ffb39a","#9cc0ff","#a8e0c4","#d9b8ff"],sunset:["#ff9e7d","#ffc48a","#f7a1c4","#ffd9a0"],sea:["#8fc3ff","#9fe3e0","#b4c8ff","#c9ecff"],forest:["#a8d8a0","#d8e6a6","#9cc9b4","#e3d6a8"],night:["#6f7fa8","#8b79b8","#5f8fa3","#9a8fb8"]};
+const THEME_LABEL={outfit:"服の色",fixed:"パステル",sunset:"夕焼け",sea:"海",forest:"森",night:"夜",off:"色なし"};
+const BG_FIXED=BG_THEMES.fixed;
+const BG_TINT={"黒":"#9aa4b8","白":"#f3ead8","グレー":"#c4c9d2","ネイビー":"#8ea3d6","デニム":"#8fb0d8"};
+function mixHex(h,w){const n=parseInt(h.slice(1),16);const r=n>>16,g=(n>>8)&255,b=n&255;const m=x=>Math.round(x+(255-x)*w);return "#"+[m(r),m(g),m(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function applyBg(){const el=document.documentElement;const mode=(S.rules&&S.rules.bgMode)||"outfit";el.classList.toggle("flat",mode==="off");
+  let cols=BG_THEMES[mode]||BG_FIXED;const r=S.sug&&S.sug.result;
+  if(mode==="outfit"&&r&&r.outfit){const hex=[];for(const k of ["トップス","ボトムス","アウター","インナー","靴","帽子","マフラー・ストール","ベルト"]){const it=r.outfit[k];if(!it)continue;for(const c of mainsOf(it)){const h=BG_TINT[c]||(COLORS.find(x=>x[0]===c)||[])[1];if(h)hex.push(BG_TINT[c]?h:mixHex(h,.35));}}
+    if(hex.length){cols=[0,1,2,3].map(i=>hex[i%hex.length]);}}
+  ["--g1","--g2","--g3","--g4"].forEach((v,i)=>el.style.setProperty(v,cols[i]));}
 async function saveFb(){try{await idbPut("meta","fb",S.fb);}catch(e){}}
 function askFeedback(){S.fb.asked=true;saveFb();
   const o=openSheet(`<h2 style="margin:4px 0 6px">使ってみてどう？</h2><p class="muted" style="margin:0 0 14px">よかったところ、使いにくかったところを教えてください。1分ほどで答えられます。名前や服のデータは送られません。</p>
@@ -464,7 +517,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-clearsample]"))
   if(e.target.closest("[data-addown]"))guardOwn(addMenu);});
 
 /* ===== 描画 ===== */
-const BUILD="v43";
+const BUILD="v44";
 const scrollTop0=()=>{const m=document.querySelector("main");if(m)m.scrollTop=0;};
 function render(){
   const all=Object.values(S.items).filter(i=>!isSold(i));
@@ -478,6 +531,7 @@ function render(){
   if(S.view==="rules")renderRules();
   if(S.view==="want")renderWant();
   if(S.view==="sell")renderSell();
+  try{applyBg();}catch(e){}
   document.querySelectorAll("[data-cseg] span").forEach(e=>e.onclick=()=>{const v=e.dataset.to;if(v===S.view)return;S.view=v;S.closetSeg=v;render();scrollTop0();});
 }
 const closetSeg=()=>`<div class="seg" data-cseg style="margin-bottom:12px"><span data-to="closet" class="${S.view==="closet"?"on":""}">一覧</span><span data-to="log" class="${S.view==="log"?"on":""}">ふり返り</span><span data-to="want" class="${S.view==="want"?"on":""}">欲しい服</span></div>`;
@@ -1503,6 +1557,8 @@ function renderRules(){
       <div class="row"><button class="btn sec" id="shareR" style="flex:1">自分のルールを共有する</button><button class="btn sec" id="pasteR" style="flex:1">コードを貼り付ける</button></div>
       ${S.borrowed.length?`<div style="margin-top:10px">${S.borrowed.map(b=>`<div class="row" style="justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(b.name)}さんのルール<span class="muted">（${esc(ruleSummary(b.rules))}）</span></span><button class="btn sec" data-delb="${b.id}" style="padding:5px 10px;font-size:12px">削除</button></div>`).join("")}<p class="muted">コーデ提案で「だれのルールで組むか」から選べる</p></div>`:""}</div>
     <div class="card"><h3>感想を送る</h3><p class="muted" style="margin:0 0 8px">よかったところ、使いにくかったところを作った人に送れる（Googleフォーム・1分ほど）。名前や服のデータは送られない</p><a class="btn acc" href="${FORM_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">感想を送る</a></div>
+    <div class="card"><h3>着せ替え</h3><p class="muted" style="margin:0 0 8px">ガラス越しに見える背景の色。「服の色」は、その日のコーデの服の色に合わせて変わる</p>
+      <div class="themes">${Object.keys(THEME_LABEL).map(k=>{const c=k==="outfit"?["#f0a08a","#8fb0d8","#c9b38a","#9aa4b8"]:k==="off"?["#e6e8ec","#e6e8ec","#e6e8ec","#e6e8ec"]:BG_THEMES[k];return `<button class="thm ${(S.rules.bgMode||"outfit")===k?"on":""}" data-theme="${k}"><span style="background:radial-gradient(60% 60% at 20% 25%,${c[0]},transparent 70%),radial-gradient(60% 60% at 85% 30%,${c[1]},transparent 70%),radial-gradient(60% 60% at 40% 85%,${c[2]},transparent 70%),radial-gradient(50% 50% at 85% 85%,${c[3]},transparent 70%),#eef0f3"></span>${THEME_LABEL[k]}</button>`;}).join("")}</div></div>
     <div class="card"><h3>使い方</h3><div class="row"><button class="btn sec" id="obAgain" style="flex:1">使い方をもう一度見る</button><a class="btn sec" href="guide.html" style="flex:1;text-align:center;text-decoration:none">使い方ガイド（全部・PDF保存可）</a>
       ${Object.values(S.items).some(i=>i.sample)?`<button class="btn sec" data-clearsample style="flex:1">お試しデータを消す</button><button class="btn sec" data-fixsample style="flex:1">お試しの写真を読み直す</button>`:`<button class="btn sec" data-loadsample style="flex:1">お試しデータを入れる</button>`}</div><div class="muted" style="margin-top:8px;font-size:12px">アプリの版：${BUILD}</div></div>
     <div class="card"><h3>好みの学習</h3><p class="muted" style="margin:0 0 8px">「いいね／いまいち」「これを着た」から、好きな組み合わせを覚えて提案に反映している。</p><button class="btn sec" id="resetPref">学習をリセット</button></div>
@@ -1511,6 +1567,7 @@ function renderRules(){
     <div class="card" style="margin-top:12px"><h3>バックアップ</h3><p class="muted" style="margin:0 0 10px">データはこの端末の中だけにある。機種変更の前や、ときどき書き出してファイルアプリやiCloudに保存しておく。</p>
       <div class="row"><button class="btn sec" id="expB" style="flex:1">書き出す</button><button class="btn sec" id="impB" style="flex:1">読み込む</button></div></div>`;
   const v=$("#v-rules");
+  v.querySelectorAll("[data-theme]").forEach(e=>e.onclick=()=>{R.bgMode=e.dataset.theme;saveRules();});
   bindChips(v,g=>{if(g==="avoidDays")R.avoidDays=Number(readGroup(v,"avoidDays"));if(g==="sleepDays")R.sleepDays=Number(readGroup(v,"sleepDays"));if(g==="colorBasic")R.basic=readGroup(v,"colorBasic");if(g==="maxAccent")R.maxAccent=Number(readGroup(v,"maxAccent")||1);saveRules();});
   v.querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{R[c.dataset.k]=c.checked;saveRules();});
   $("#obAgain").onclick=showOnboarding;$("#shareR").onclick=shareRules;$("#pasteR").onclick=pasteRules;
