@@ -253,7 +253,7 @@ const subsOf=i=>i&&i.colorSubs&&i.colorSubs.length?i.colorSubs:(i&&i.colorSub?[i
 function sw(n){return n?`<span class="sw" style="background:${colorCss(n)}"></span>${esc(n)}`:"";}
 const PHOTO_URL={};
 function imgSrc(it){if(!it)return "";const cur=S.items[it.id]||it;const u=(cur.photoKey&&PHOTO_URL[cur.photoKey])||(it.photoKey&&PHOTO_URL[it.photoKey]);if(u)return u;
-  if(cur.sample&&cur.sampleImg)return "samples/"+cur.sampleImg;return "";}
+  if(cur.sample&&cur.sampleImg)return "samples/"+cur.sampleImg;const m=cur.sample&&/^sample_(\d+)$/.exec(cur.id);return m?"samples/s"+String(m[1]).padStart(2,"0")+".jpg":"";}
 function ph(it){const s=imgSrc(it);if(s)return `<img src="${esc(s)}" alt="" loading="lazy">`;if(it&&it.colorMain)return `<div style="width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;background:${colorCss(it.colorMain)}"><span style="background:rgba(255,255,255,.85);color:#555;font-size:11px;padding:2px 6px;border-radius:4px;margin-bottom:6px">写真なし</span></div>`;return "写真なし";}
 
 /* ===== 端末内への保存（IndexedDB） ===== */
@@ -330,7 +330,7 @@ async function init(){
   if(!seen){try{seen=!!(await idbGet("meta","ob"));}catch(e){}}
   if(!seen&&!Object.keys(S.items).length&&!/^#rules=/.test(location.hash)){if(needInstall())await showFirstVisit();else showOnboarding();}
   checkSharedRules();window.addEventListener("hashchange",checkSharedRules);
-  if(Object.values(S.items).some(i=>i.sample&&!i.sampleImg)){(async()=>{await clearSamples(true);if(await loadSamples())toast("お試しの服を新しくした");})();}
+  if(Object.values(S.items).some(i=>i.sample&&!i.sampleImg)){(async()=>{try{const r=await fetch("samples/samples.json",{cache:"no-cache"});const l=await r.json();if(!l.length||!l[0].sampleImg)return;}catch(e){return;}await clearSamples(true);if(await loadSamples())toast("お試しの服を新しくした");})();}
 }
 function banner(t){const b=$("#banner");b.textContent=t;b.classList.remove("hide");}
 
@@ -518,7 +518,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-clearsample]"))
   if(e.target.closest("[data-addown]"))guardOwn(addMenu);});
 
 /* ===== 描画 ===== */
-const BUILD="v46";
+const BUILD="v47";
 const scrollTop0=()=>{const m=document.querySelector("main");if(m)m.scrollTop=0;};
 function render(){
   const all=Object.values(S.items).filter(i=>!isSold(i));
