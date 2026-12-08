@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="クローゼット">
+<meta name="apple-mobile-web-app-title" content="ROTA">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>クローゼット</title>
+<title>ROTA</title>
 <style>
 :root{
   --bg:#f6f5f2; --card:#fff; --ink:#1d1d1b; --sub:#6b6a66; --line:#e3e1dc;
@@ -191,7 +191,7 @@ html.flat body::before{background:#eef0f3}
 </head>
 <body>
 <header>
-  <div class="top"><h1>クローゼット</h1><span class="row" style="gap:10px;align-items:center"><span class="cnt" id="cnt"></span><button id="helpBtn" class="btn sec" style="padding:4px 11px;font-size:14px;border-radius:999px">？</button></span></div>
+  <div class="top"><h1>ROTA</h1><span class="row" style="gap:10px;align-items:center"><span class="cnt" id="cnt"></span><button id="helpBtn" class="btn sec" style="padding:4px 11px;font-size:14px;border-radius:999px">？</button></span></div>
 
 </header>
 <main>
@@ -448,7 +448,7 @@ function cropImage(src){return new Promise(resolve=>{
 
 /* ===== 初回の案内・ヘルプ ===== */
 const OB_PAGES=[
- {ic:"👕",h:"持っているのに着ていない服、ありませんか",b:`<p style="text-align:center">クローゼットは、手持ちの服から<b>しばらく着ていない服を優先して</b>コーデを組むアプリです。</p><p style="text-align:center" class="muted">「着る服がない」ではなく「着ていない服がある」を減らします。</p>`},
+ {ic:"👕",h:"持っているのに着ていない服、ありませんか",b:`<p style="text-align:center">ROTAは、手持ちの服から<b>しばらく着ていない服を優先して</b>コーデを組むアプリです。</p><p style="text-align:center" class="muted">「着る服がない」ではなく「着ていない服がある」を減らします。</p>`},
  {ic:"✨",h:"できること",b:`<div class="step"><b>⏰ 朝、迷ったらボタン1つ</b><br><span class="muted">シルエットや色の数など、自分の基準に合う組み合わせだけを出す。使うほど好みも覚える</span></div>
    <div class="step"><b>🔁 着ていない服が回ってくる</b><br><span class="muted">着た記録をつけるほど、最近着ていない服が提案に出やすくなる</span></div>
    <div class="step"><b>🧳 旅行の服が一度に決まる</b><br><span class="muted">日数を入れると、毎日のコーデと持ち物リストが出る。少ない枚数で着回すので荷物も減る</span></div>`},
@@ -550,7 +550,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-clearsample]"))
   if(e.target.closest("[data-addown]"))guardOwn(addMenu);});
 
 /* ===== 描画 ===== */
-const BUILD="v50";
+const BUILD="v51";
 const scrollTop0=()=>{const m=document.querySelector("main");if(m)m.scrollTop=0;};
 function render(){
   const all=Object.values(S.items).filter(i=>!isSold(i));
@@ -910,7 +910,7 @@ function shareRules(){const o=openSheet(`<h2>自分のルールを共有する</
     o.querySelector("#srOut").innerHTML=`<textarea readonly style="margin-top:12px;min-height:80px;font-size:12px">${esc(url)}</textarea>
       <div class="row" style="margin-top:8px"><button class="btn sec" id="srCopy" style="flex:1">コピー</button>${navigator.share?`<button class="btn acc" id="srShare" style="flex:1">送る</button>`:""}</div>`;
     o.querySelector("#srCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("コピーした");}catch(e){o.querySelector("textarea").select();toast("選択したので長押しでコピーする");}};
-    const sh=o.querySelector("#srShare");if(sh)sh.onclick=async()=>{try{await navigator.share({title:"クローゼットのルール",text:`${name}さんのコーデのルール`,url});}catch(e){}};};}
+    const sh=o.querySelector("#srShare");if(sh)sh.onclick=async()=>{try{await navigator.share({title:"ROTAのルール",text:`${name}さんのコーデのルール`,url});}catch(e){}};};}
 function pasteRules(){const o=openSheet(`<h2>コードを貼り付ける</h2><textarea id="prIn" placeholder="受け取ったリンクを貼り付ける" style="min-height:90px"></textarea>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="prC">やめる</button><button class="btn acc" id="prGo">読み込む</button></div>`);
   o.querySelector("#prC").onclick=()=>o.remove();o.querySelector("#prGo").onclick=()=>{const t=o.querySelector("#prIn").value.trim();const m=t.match(/rules=([A-Za-z0-9_-]+)/);o.remove();importRules(m?m[1]:t);};}
