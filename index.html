@@ -550,7 +550,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-clearsample]"))
   if(e.target.closest("[data-addown]"))guardOwn(addMenu);});
 
 /* ===== 描画 ===== */
-const BUILD="v52";
+const BUILD="v53";
 const scrollTop0=()=>{const m=document.querySelector("main");if(m)m.scrollTop=0;};
 function render(){
   const all=Object.values(S.items).filter(i=>!isSold(i));
@@ -1372,17 +1372,20 @@ function countCombos(items,sg){const has=c=>items.filter(i=>inCat(i,c));const to
       for(const sh of (shoes.length?shoes:[null])){if(sh&&checkPair(o1,sh,"靴"))continue;const o2=sh?{...o1,"靴":sh}:o1;
         if(!outs.length){n++;continue;}for(const ou of outs){if(ou===t)continue;if(!checkPair(o2,ou,"アウター"))n++;}}}}
   return n;}
-function packTrip(days,cnt,must){const base={...S.sug,mode:"rule",anchor:""};cnt=cnt||packRec(days,base);must=(must||[]).filter(id=>S.items[id]);
-  const sg={...resolveInc(base),outer:cnt.outer>0};let best=null,bScore=-Infinity;
-  for(let k=0;k<10;k++){const set=pickSet(sg,cnt,must,k>0);const r=planDays(days,sg,set,must);if(!r)continue;
+function packTrip(days,cnt,must,prev){const base={...S.sug,mode:"rule",anchor:""};cnt=cnt||packRec(days,base);must=(must||[]).filter(id=>S.items[id]);
+  const sg={...resolveInc(base),outer:cnt.outer>0};const prevSet=new Set(prev||[]);const cands=[];
+  for(let k=0;k<16;k++){const set=pickSet(sg,cnt,must,k>0||prevSet.size>0);const r=planDays(days,sg,set,must);if(!r)continue;
     ACC_POS=S.rules.maxAccent>0?(sg.accPos||""):"";
     const items=[...set].map(id=>S.items[id]).filter(Boolean);const combos=countCombos(items,sg);
     const unusedMust=must.filter(id=>!r.used.has(id)).length;
     const sc=combos*5-r.warn.length*60-r.soft.length*20-unusedMust*40;
-    if(sc>bScore){bScore=sc;best={plan:r.plan,warn:r.warn,soft:r.soft,items,combos,cnt,must,unusedMust,spare:items.filter(i=>!r.used.has(i.id))};}}
-  if(!best)return {err:"この数では組み合わせが作れなかった。数を増やすか、条件を見直す"};
-  return best;}
-
+    const overlap=items.filter(i=>prevSet.has(i.id)).length;
+    cands.push({sc,overlap,rnd:Math.random(),res:{plan:r.plan,warn:r.warn,soft:r.soft,items,combos,cnt,must,unusedMust,spare:items.filter(i=>!r.used.has(i.id))}});}
+  if(!cands.length)return {err:"この数では組み合わせが作れなかった。数を増やすか、条件を見直す"};
+  /* 組める数が一番に近いもの（6割以上）の中から、前回とかぶりが少ないものを選ぶ。同点はランダム */
+  const top=Math.max(...cands.map(c=>c.sc));const ok=cands.filter(c=>c.sc>=(top>0?top*0.6:top));
+  ok.sort((a,b)=>a.overlap-b.overlap||a.rnd-b.rnd);
+  return ok[0].res;}
 function packHTML(pk){if(pk.err)return `<div style="color:var(--warn);margin-top:10px">${esc(pk.err)}</div>`;
   const th=i=>`<div class="th" title="${esc(i.name||i.cat)}">${imgSrc(i)?`<img src="${esc(imgSrc(i))}">`:""}</div>`;
   const byCat={};pk.items.forEach(i=>(byCat[i.cat]=byCat[i.cat]||[]).push(i));
@@ -1483,7 +1486,7 @@ function renderSuggest(all){
   v.querySelectorAll("[data-favshow]").forEach(b=>b.onclick=()=>{const f=S.favs.find(x=>x.id===b.dataset.favshow);if(!f)return;const o={};for(const k in f.slots)if(S.items[f.slots[k]])o[k]=S.items[f.slots[k]];
     if(!o["トップス"]||!o["ボトムス"]){toast("服が削除されているため表示できない");return;}sg.result={outfit:o,cats:ORDER.filter(k=>o[k]),notes:["お気に入りから表示"]};render();scrollTop0();});
   v.querySelectorAll("[data-favdel]").forEach(b=>b.onclick=async()=>{S.favs=S.favs.filter(x=>x.id!==b.dataset.favdel);await saveFavs();render();});
-  const pb=$("#packBtn");if(pb)pb.onclick=()=>{sg.pack=packTrip(sg.packDays,sg.pkCnt,sg.packMust);render();};
+  const pb=$("#packBtn");if(pb)pb.onclick=()=>{sg.pack=packTrip(sg.packDays,sg.pkCnt,sg.packMust,(sg.pack&&sg.pack.items||[]).map(i=>i.id));render();};
   v.querySelectorAll("[data-step]").forEach(e=>e.onclick=()=>{const k=e.dataset.step,d=Number(e.dataset.d);if(k==="days"){sg.packDays=Math.max(1,Math.min(14,sg.packDays+d));}else{sg.pkCnt={...sg.pkCnt,[k]:Math.max(0,sg.pkCnt[k]+d)};sg.pkAuto=false;}render();});
   const pr=$("#pkReset");if(pr)pr.onclick=()=>{sg.pkAuto=true;render();};
   v.querySelectorAll("[data-unmust]").forEach(e=>e.onclick=()=>{sg.packMust=(sg.packMust||[]).filter(x=>x!==e.dataset.unmust);render();});
